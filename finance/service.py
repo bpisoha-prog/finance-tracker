@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from finance.models import Transaction
 
@@ -17,13 +18,17 @@ class TransactionService:
         amount = None
         if data.get("amount"):
             try:
-                amount = float(data.get("amount").replace(",", "."))
-                if amount <= 0:
-                    errors.append("Сума має бути більшою за нуль")
+                number = Decimal(data.get("amount").strip().replace(",", "."))
+                if not number.is_finite():
+                    errors.append("Сума має бути числом")
+                elif number > 1000000000:
+                    errors.append("Сума завелика")
                 else:
-                    if amount > 1000000000:
-                        errors.append("Сума завелика")
-            except ValueError:
+                    number = number.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                    if number <= 0:
+                        errors.append("Сума має бути більшою за нуль")
+                    amount = float(number)
+            except InvalidOperation:
                 errors.append("Сума має бути числом")
         else:
             errors.append("Вкажіть суму")
