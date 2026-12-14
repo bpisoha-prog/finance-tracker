@@ -52,3 +52,23 @@ def test_should_warn_only_when_spent_is_above_threshold(spent, expected):
     result = budget_message("Їжа", spent, 100)
     # Assert
     assert (result is not None) is expected
+
+
+def test_should_not_warn_when_income_exceeds_category_limit(service):
+    # Arrange
+    service.repository.set_budget("Їжа", 100)
+    # Act
+    _, _, warning = service.add_transaction({"kind": "income", "amount": "500", "category": "Їжа"})
+    # Assert
+    assert warning is None
+
+
+def test_should_list_newest_first_when_history_is_requested(service):
+    # Arrange
+    service.add_transaction(expense("1", date="2026-12-10"))
+    service.add_transaction(expense("2", date="2026-12-14"))
+    service.add_transaction(expense("3", date="2026-12-12"))
+    # Act
+    dates = [t.date for t in service.history()]
+    # Assert
+    assert dates == ["2026-12-14", "2026-12-12", "2026-12-10"]

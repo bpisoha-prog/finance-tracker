@@ -2,7 +2,7 @@ import datetime
 
 import pytest
 
-from finance.validation import ValidationError, parse_amount, parse_category, parse_date, parse_transaction
+from finance.validation import ValidationError, parse_amount, parse_category, parse_date, parse_note, parse_transaction
 
 
 def test_should_return_number_when_amount_uses_comma():
@@ -59,3 +59,28 @@ def test_should_collect_all_errors_when_form_is_empty():
     transaction, errors = parse_transaction(data)
     # Assert
     assert transaction is None and len(errors) == 3
+
+
+def test_should_report_error_when_kind_is_unknown():
+    # Arrange
+    data = {"kind": "transfer", "amount": "10", "category": "Інше"}
+    # Act
+    _, errors = parse_transaction(data)
+    # Assert
+    assert errors == ["Тип має бути income або expense"]
+
+
+def test_should_raise_error_when_date_does_not_exist():
+    # Arrange
+    raw = "2026-02-30"
+    # Act & Assert
+    with pytest.raises(ValidationError):
+        parse_date(raw)
+
+
+def test_should_raise_error_when_note_is_longer_than_200():
+    # Arrange
+    raw = "a" * 201
+    # Act & Assert
+    with pytest.raises(ValidationError):
+        parse_note(raw)
