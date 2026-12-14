@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs" targetNamespace="urn:finance-tracker">
+<collaboration id="collab">
+<participant id="Pu" name="Користувач" processRef="proc_Pu"/>
+<participant id="Ps" name="Система Finance Tracker" processRef="proc_Ps"/>
+<messageFlow id="m_t2_ss" sourceRef="t2" targetRef="ss" name="Дані витрати"/>
+<messageFlow id="m_s6_ic" sourceRef="s6" targetRef="ic" name="Результат"/>
+</collaboration>
+<process id="proc_Pu" isExecutable="false">
+<startEvent id="su" name="Здійснено витрату">
+<outgoing>f_su_t1</outgoing>
+</startEvent>
+<userTask id="t1" name="Заповнити форму витрати">
+<incoming>f_su_t1</incoming>
+<outgoing>f_t1_gm</outgoing>
+</userTask>
+<exclusiveGateway id="gm" name="">
+<incoming>f_t1_gm</incoming>
+<incoming>f_t4_gm</incoming>
+<outgoing>f_gm_t2</outgoing>
+</exclusiveGateway>
+<sendTask id="t2" name="Надіслати дані">
+<incoming>f_gm_t2</incoming>
+<outgoing>f_t2_ic</outgoing>
+</sendTask>
+<intermediateCatchEvent id="ic" name="Відповідь отримано">
+<incoming>f_t2_ic</incoming>
+<outgoing>f_ic_gu</outgoing>
+<messageEventDefinition/>
+</intermediateCatchEvent>
+<exclusiveGateway id="gu" name="Є помилки?">
+<incoming>f_ic_gu</incoming>
+<outgoing>f_gu_t3</outgoing>
+<outgoing>f_gu_t4</outgoing>
+</exclusiveGateway>
+<userTask id="t3" name="Переглянути результат">
+<incoming>f_gu_t3</incoming>
+<outgoing>f_t3_eu</outgoing>
+</userTask>
+<endEvent id="eu" name="Витрату враховано">
+<incoming>f_t3_eu</incoming>
+</endEvent>
+<userTask id="t4" name="Виправити дані">
+<incoming>f_gu_t4</incoming>
+<outgoing>f_t4_gm</outgoing>
+</userTask>
+<sequenceFlow id="f_su_t1" sourceRef="su" targetRef="t1" name=""/>
+<sequenceFlow id="f_t1_gm" sourceRef="t1" targetRef="gm" name=""/>
+<sequenceFlow id="f_gm_t2" sourceRef="gm" targetRef="t2" name=""/>
+<sequenceFlow id="f_t2_ic" sourceRef="t2" targetRef="ic" name=""/>
+<sequenceFlow id="f_ic_gu" sourceRef="ic" targetRef="gu" name=""/>
+<sequenceFlow id="f_gu_t3" sourceRef="gu" targetRef="t3" name="ні"/>
+<sequenceFlow id="f_t3_eu" sourceRef="t3" targetRef="eu" name=""/>
+<sequenceFlow id="f_gu_t4" sourceRef="gu" targetRef="t4" name="так"/>
+<sequenceFlow id="f_t4_gm" sourceRef="t4" targetRef="gm" name=""/>
+</process>
+<process id="proc_Ps" isExecutable="false">
+<startEvent id="ss" name="Дані отримано">
+<outgoing>f_ss_s1</outgoing>
+<messageEventDefinition/>
+</startEvent>
+<serviceTask id="s1" name="Перевірити дані">
+<incoming>f_ss_s1</incoming>
+<outgoing>f_s1_g1</outgoing>
+</serviceTask>
+<exclusiveGateway id="g1" name="Дані коректні?">
+<incoming>f_s1_g1</incoming>
+<outgoing>f_g1_s2</outgoing>
+<outgoing>f_g1_s5</outgoing>
+</exclusiveGateway>
+<serviceTask id="s2" name="Зберегти транзакцію">
+<incoming>f_g1_s2</incoming>
+<outgoing>f_s2_s3</outgoing>
+</serviceTask>
+<serviceTask id="s3" name="Порахувати витрати за місяць">
+<incoming>f_s2_s3</incoming>
+<outgoing>f_s3_g2</outgoing>
+</serviceTask>
+<exclusiveGateway id="g2" name="Понад 80% ліміту?">
+<incoming>f_s3_g2</incoming>
+<outgoing>f_g2_s4</outgoing>
+<outgoing>f_g2_g3</outgoing>
+</exclusiveGateway>
+<serviceTask id="s4" name="Сформувати попередження">
+<incoming>f_g2_s4</incoming>
+<outgoing>f_s4_g3</outgoing>
+</serviceTask>
+<exclusiveGateway id="g3" name="">
+<incoming>f_s4_g3</incoming>
+<incoming>f_g2_g3</incoming>
+<outgoing>f_g3_g4</outgoing>
+</exclusiveGateway>
+<serviceTask id="s5" name="Сформувати перелік помилок">
+<incoming>f_g1_s5</incoming>
+<outgoing>f_s5_g4</outgoing>
+</serviceTask>
+<exclusiveGateway id="g4" name="">
+<incoming>f_g3_g4</incoming>
+<incoming>f_s5_g4</incoming>
+<outgoing>f_g4_s6</outgoing>
+</exclusiveGateway>
+<sendTask id="s6" name="Надіслати відповідь">
+<incoming>f_g4_s6</incoming>
+<outgoing>f_s6_es</outgoing>
+</sendTask>
+<endEvent id="es" name="Запит оброблено">
+<incoming>f_s6_es</incoming>
+</endEvent>
+<sequenceFlow id="f_ss_s1" sourceRef="ss" targetRef="s1" name=""/>
+<sequenceFlow id="f_s1_g1" sourceRef="s1" targetRef="g1" name=""/>
+<sequenceFlow id="f_g1_s2" sourceRef="g1" targetRef="s2" name="так"/>
+<sequenceFlow id="f_s2_s3" sourceRef="s2" targetRef="s3" name=""/>
+<sequenceFlow id="f_s3_g2" sourceRef="s3" targetRef="g2" name=""/>
+<sequenceFlow id="f_g2_s4" sourceRef="g2" targetRef="s4" name="так"/>
+<sequenceFlow id="f_s4_g3" sourceRef="s4" targetRef="g3" name=""/>
+<sequenceFlow id="f_g2_g3" sourceRef="g2" targetRef="g3" name="ні"/>
+<sequenceFlow id="f_g1_s5" sourceRef="g1" targetRef="s5" name="ні"/>
+<sequenceFlow id="f_g3_g4" sourceRef="g3" targetRef="g4" name=""/>
+<sequenceFlow id="f_s5_g4" sourceRef="s5" targetRef="g4" name=""/>
+<sequenceFlow id="f_g4_s6" sourceRef="g4" targetRef="s6" name=""/>
+<sequenceFlow id="f_s6_es" sourceRef="s6" targetRef="es" name=""/>
+</process>
+<bpmndi:BPMNDiagram id="d">
+<bpmndi:BPMNPlane id="p" bpmnElement="collab">
+<bpmndi:BPMNShape id="Pu_di" bpmnElement="Pu" isHorizontal="true">
+<dc:Bounds x="160" y="40" width="1370" height="230"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Ps_di" bpmnElement="Ps" isHorizontal="true">
+<dc:Bounds x="160" y="320" width="1370" height="280"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="su_di" bpmnElement="su">
+<dc:Bounds x="230" y="112.0" width="36" height="36"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t1_di" bpmnElement="t1">
+<dc:Bounds x="330" y="90.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="gm_di" bpmnElement="gm">
+<dc:Bounds x="500" y="105.0" width="50" height="50"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t2_di" bpmnElement="t2">
+<dc:Bounds x="600" y="90.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="ic_di" bpmnElement="ic">
+<dc:Bounds x="760" y="112.0" width="36" height="36"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="gu_di" bpmnElement="gu">
+<dc:Bounds x="860" y="105.0" width="50" height="50"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t3_di" bpmnElement="t3">
+<dc:Bounds x="970" y="90.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="eu_di" bpmnElement="eu">
+<dc:Bounds x="1130" y="112.0" width="36" height="36"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t4_di" bpmnElement="t4">
+<dc:Bounds x="545" y="190.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="ss_di" bpmnElement="ss">
+<dc:Bounds x="230" y="432.0" width="36" height="36"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s1_di" bpmnElement="s1">
+<dc:Bounds x="320" y="410.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g1_di" bpmnElement="g1">
+<dc:Bounds x="480" y="425.0" width="50" height="50"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s2_di" bpmnElement="s2">
+<dc:Bounds x="580" y="410.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s3_di" bpmnElement="s3">
+<dc:Bounds x="730" y="410.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g2_di" bpmnElement="g2">
+<dc:Bounds x="890" y="425.0" width="50" height="50"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s4_di" bpmnElement="s4">
+<dc:Bounds x="990" y="330.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g3_di" bpmnElement="g3">
+<dc:Bounds x="1150" y="425.0" width="50" height="50"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s5_di" bpmnElement="s5">
+<dc:Bounds x="660" y="520.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g4_di" bpmnElement="g4">
+<dc:Bounds x="1230" y="425.0" width="50" height="50"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s6_di" bpmnElement="s6">
+<dc:Bounds x="1310" y="410.0" width="100" height="80"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="es_di" bpmnElement="es">
+<dc:Bounds x="1470" y="432.0" width="36" height="36"/>
+</bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="f_su_t1_di" bpmnElement="f_su_t1">
+<di:waypoint x="266" y="130.0"/>
+<di:waypoint x="330" y="130.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_t1_gm_di" bpmnElement="f_t1_gm">
+<di:waypoint x="430" y="130.0"/>
+<di:waypoint x="500" y="130.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_gm_t2_di" bpmnElement="f_gm_t2">
+<di:waypoint x="550" y="130.0"/>
+<di:waypoint x="600" y="130.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_t2_ic_di" bpmnElement="f_t2_ic">
+<di:waypoint x="700" y="130.0"/>
+<di:waypoint x="760" y="130.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_ic_gu_di" bpmnElement="f_ic_gu">
+<di:waypoint x="796" y="130.0"/>
+<di:waypoint x="860" y="130.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_gu_t3_di" bpmnElement="f_gu_t3">
+<di:waypoint x="910" y="130.0"/>
+<di:waypoint x="970" y="130.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_t3_eu_di" bpmnElement="f_t3_eu">
+<di:waypoint x="1070" y="130.0"/>
+<di:waypoint x="1130" y="130.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_gu_t4_di" bpmnElement="f_gu_t4">
+<di:waypoint x="885.0" y="155.0"/>
+<di:waypoint x="885.0" y="230.0"/>
+<di:waypoint x="645" y="230.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_t4_gm_di" bpmnElement="f_t4_gm">
+<di:waypoint x="545" y="230.0"/>
+<di:waypoint x="525.0" y="230.0"/>
+<di:waypoint x="525.0" y="155.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_ss_s1_di" bpmnElement="f_ss_s1">
+<di:waypoint x="266" y="450.0"/>
+<di:waypoint x="320" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_s1_g1_di" bpmnElement="f_s1_g1">
+<di:waypoint x="420" y="450.0"/>
+<di:waypoint x="480" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_g1_s2_di" bpmnElement="f_g1_s2">
+<di:waypoint x="530" y="450.0"/>
+<di:waypoint x="580" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_s2_s3_di" bpmnElement="f_s2_s3">
+<di:waypoint x="680" y="450.0"/>
+<di:waypoint x="730" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_s3_g2_di" bpmnElement="f_s3_g2">
+<di:waypoint x="830" y="450.0"/>
+<di:waypoint x="890" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_g2_s4_di" bpmnElement="f_g2_s4">
+<di:waypoint x="915.0" y="425.0"/>
+<di:waypoint x="915.0" y="370.0"/>
+<di:waypoint x="990" y="370.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_s4_g3_di" bpmnElement="f_s4_g3">
+<di:waypoint x="1090" y="370.0"/>
+<di:waypoint x="1175.0" y="370.0"/>
+<di:waypoint x="1175.0" y="425.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_g2_g3_di" bpmnElement="f_g2_g3">
+<di:waypoint x="940" y="450.0"/>
+<di:waypoint x="1150" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_g1_s5_di" bpmnElement="f_g1_s5">
+<di:waypoint x="505.0" y="475.0"/>
+<di:waypoint x="505.0" y="560.0"/>
+<di:waypoint x="660" y="560.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_g3_g4_di" bpmnElement="f_g3_g4">
+<di:waypoint x="1200" y="450.0"/>
+<di:waypoint x="1230" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_s5_g4_di" bpmnElement="f_s5_g4">
+<di:waypoint x="760" y="560.0"/>
+<di:waypoint x="1255.0" y="560.0"/>
+<di:waypoint x="1255.0" y="475.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_g4_s6_di" bpmnElement="f_g4_s6">
+<di:waypoint x="1280" y="450.0"/>
+<di:waypoint x="1310" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f_s6_es_di" bpmnElement="f_s6_es">
+<di:waypoint x="1410" y="450.0"/>
+<di:waypoint x="1470" y="450.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="m_t2_ss_di" bpmnElement="m_t2_ss">
+<di:waypoint x="650.0" y="170.0"/>
+<di:waypoint x="650" y="295"/>
+<di:waypoint x="248" y="295"/>
+<di:waypoint x="248.0" y="432.0"/>
+</bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="m_s6_ic_di" bpmnElement="m_s6_ic">
+<di:waypoint x="1360.0" y="410.0"/>
+<di:waypoint x="1360" y="308"/>
+<di:waypoint x="778" y="308"/>
+<di:waypoint x="778.0" y="148.0"/>
+</bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane>
+</bpmndi:BPMNDiagram>
+</definitions>

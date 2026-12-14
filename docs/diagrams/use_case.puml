@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+actor "Користувач" as U
+actor "Адміністратор" as A
+rectangle "Finance Tracker" {
+  usecase "Зареєструватись" as UC1
+  usecase "Увійти в систему" as UC2
+  usecase "Додати транзакцію" as UC3
+  usecase "Переглянути історію" as UC4
+  usecase "Редагувати транзакцію" as UC5
+  usecase "Керувати категоріями" as UC6
+  usecase "Встановити ліміт бюджету" as UC7
+  usecase "Переглянути звіт за місяць" as UC8
+  usecase "Експортувати в CSV" as UC9
+  usecase "Заблокувати користувача" as UC10
+  usecase "Перевірити дані" as UC11
+  usecase "Попередити про ліміт" as UC12
+}
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC6
+U --> UC7
+U --> UC8
+A --> UC2
+A --> UC10
+UC3 ..> UC11 : <<include>>
+UC5 ..> UC11 : <<include>>
+UC12 ..> UC3 : <<extend>>
+UC9 ..> UC8 : <<extend>>
+@enduml

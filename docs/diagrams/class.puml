@@ -1,0 +1,52 @@
+@startuml
+left to right direction
+class User {
+  -id : int
+  -email : str
+  -passwordHash : str
+  +register() : void
+  +login() : bool
+}
+class Admin {
+  +blockUser(userId : int) : void
+}
+class Category {
+  -id : int
+  -name : str
+}
+class Transaction {
+  -id : int
+  -kind : TransactionKind
+  -amount : float
+  -date : str
+  -note : str
+}
+class Budget {
+  -month : str
+  -limit : float
+  +isExceeded(spent : float) : bool
+}
+class TransactionService {
+  +add_transaction(data : dict) : tuple
+  +history() : list
+}
+class Repository {
+  +add(t : Transaction) : Transaction
+  +all() : list
+  +get_budget(category : str) : float
+  +spent(category : str, month : str) : float
+}
+enum TransactionKind {
+  INCOME
+  EXPENSE
+}
+User <|-- Admin
+User "1" *-- "0..*" Transaction : володіє
+User "1" *-- "0..*" Category
+Category "1" o-- "0..*" Transaction : групує
+Category "1" -- "0..*" Budget : обмежує
+TransactionService "1" --> "1" Repository : використовує
+TransactionService ..> Transaction : створює
+Repository "1" --> "0..*" Transaction : зберігає
+Transaction --> TransactionKind
+@enduml

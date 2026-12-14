@@ -1,0 +1,15 @@
+@startgantt
+language uk
+Project starts 2026-12-14
+printscale daily zoom 2
+[ЛР1 Ідея та середовище] starts 2026-12-14 and lasts 3 days
+[ЛР2 Вимоги SRS] starts 2026-12-17 and lasts 4 days
+[ЛР3 Планування] starts 2026-12-21 and lasts 3 days
+[ЛР4 BPMN] starts 2026-12-24 and lasts 4 days
+-- Sprint 2 --
+[ЛР5 UML] starts 2026-12-28 and lasts 4 days
+[ЛР6 Розробка] starts 2027-01-01 and lasts 4 days
+[ЛР7 Рефакторинг] starts 2027-01-05 and lasts 2 days
+[ЛР8 Тестування] starts 2027-01-07 and lasts 2 days
+[ЛР9 CI/CD та захист] starts 2027-01-09 and lasts 2 days
+@endgantt

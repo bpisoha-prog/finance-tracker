@@ -1,0 +1,35 @@
+@startuml
+actor "Користувач" as U
+participant "Браузер" as B
+participant "Web (WSGI)" as W
+participant "TransactionService" as S
+participant "validation" as V
+participant "Repository" as R
+database "SQLite" as DB
+U -> B : заповнює форму
+B -> W : POST / (дані форми)
+activate W
+W -> S : add_transaction(data)
+activate S
+S -> V : parse_transaction(data)
+V --> S : (transaction, errors)
+alt дані коректні
+  S -> R : add(transaction)
+  R -> DB : INSERT
+  R --> S : transaction з id
+  opt витрата і для категорії є ліміт
+    S -> R : get_budget(), spent()
+    R -> DB : SELECT
+    R --> S : ліміт і сума витрат
+  end
+  S --> W : (transaction, [], warning)
+else є помилки
+  S --> W : (None, errors, None)
+end
+deactivate S
+W -> S : history()
+S --> W : список транзакцій
+W --> B : HTML-сторінка
+deactivate W
+B --> U : результат
+@enduml
