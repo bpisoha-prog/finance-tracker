@@ -7,3 +7,5 @@ venv/
 coverage/
 *.db
 .env
+test-results.xml
+coverage.xml

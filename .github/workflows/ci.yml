@@ -1,0 +1,31 @@
+name: CI – автоматичне тестування
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+    steps:
+      # Клонуємо репозиторій
+      - uses: actions/checkout@v4
+      # Python з кешуванням залежностей
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Ненульовий код виходу зупиняє workflow
+      - run: pytest --cov=finance --cov-report=xml --junitxml=test-results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            test-results.xml
+            coverage.xml
+          retention-days: 7
